@@ -6,7 +6,7 @@ Tags: blog, entertainment, portfolio, custom-header, custom-logo, custom-menu, f
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.4.0
+Stable tag: 2.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -108,6 +108,9 @@ The exceptions to this license are as follows:
 	Licensed under GPLv3 for open source use.
 
 == Changelog ==
+
+= 2.4.1 =
+* Add Appearance → Share your site. Administrators can use a private code on the Colorlib form to submit, check or withdraw their site. WordPress sends nothing automatically.
 
 = 2.4.0 =
 Audit release for WordPress 7.1 / PHP 8.5, tested with jQuery 3.7.1 and jQuery 4.0

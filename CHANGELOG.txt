@@ -1,3 +1,7 @@
+### V 2.4.1
+
+- Add Appearance → Share your site. Administrators can use a private code on the Colorlib form to submit, check or withdraw their site. WordPress sends nothing automatically.
+
 ### V 2.4.0
 Audit release for WordPress 7.1 and PHP 8.5, tested on WordPress 7.1.2 / PHP 8.5
 with jQuery 3.7.1 and with jQuery 4.0 without Migrate. Every page, the Customizer,
