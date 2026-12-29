@@ -1,6 +1,6 @@
-### V 2.4.1
-
-- Add Appearance → Share your site. Administrators can use a private code on the Colorlib form to submit, check or withdraw their site. WordPress sends nothing automatically.
+### V 2.4.2
+- Keep current settings when earlier versions left old logo, title or section options behind.
+- Reduce database work for the latest news and related posts. Restore the current post after related content.
 
 ### V 2.4.0
 Audit release for WordPress 7.1 and PHP 8.5, tested on WordPress 7.1.2 / PHP 8.5

@@ -29,7 +29,7 @@ $illdy_number_of_words = get_theme_mod( 'illdy_latest_news_words_number', absint
 
 $illdy_post_query_args = array(
 	'post_type'              => array( 'post' ),
-	'nopaging'               => false,
+	'no_found_rows'          => true,
 	'posts_per_page'         => absint( $illdy_number_of_posts ),
 	'ignore_sticky_posts'    => true,
 	'cache_results'          => true,

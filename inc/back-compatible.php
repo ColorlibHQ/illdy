@@ -16,14 +16,34 @@
 if ( ! function_exists( 'illdy_migrate_legacy_settings' ) ) {
 	/**
 	 * Moves settings saved by Illdy 1.x to where current versions read them.
+	 *
+	 * @return bool False when a write failed and should be retried.
 	 */
 	function illdy_migrate_legacy_settings() {
+		// A saved blank title, empty list or disabled setting is still a choice.
+		// WordPress 5.8 can return false when no theme mods have been saved.
+		$complete = true;
+		$save     = static function ( $name, $value ) use ( &$complete ) {
+			if ( array_key_exists( $name, (array) get_theme_mods() ) ) {
+				return false;
+			}
+
+			// Check the stored value too. Filters can change a successful write.
+			$updated = set_theme_mod( $name, $value );
+			$stored  = get_theme_mods();
+			if ( ! $updated || ! isset( $stored[ $name ] ) || $value !== $stored[ $name ] ) {
+				$complete = false;
+				return false;
+			}
+
+			return true;
+		};
+
 		// The image logo became core's custom logo.
 		$current_logo = get_theme_mod( 'illdy_img_logo', '' );
-		if ( '' !== $current_logo && ! get_theme_mod( 'custom_logo' ) ) {
+		if ( is_string( $current_logo ) && '' !== $current_logo && ! array_key_exists( 'custom_logo', (array) get_theme_mods() ) ) {
 			$logo_id = attachment_url_to_postid( $current_logo );
-			if ( $logo_id ) {
-				set_theme_mod( 'custom_logo', $logo_id );
+			if ( $logo_id && wp_attachment_is_image( $logo_id ) && $save( 'custom_logo', $logo_id ) ) {
 				remove_theme_mod( 'illdy_img_logo' );
 			}
 		}
@@ -43,9 +63,7 @@ if ( ! function_exists( 'illdy_migrate_legacy_settings' ) ) {
 			}
 		}
 
-		if ( ! empty( $new ) ) {
-			set_theme_mod( 'illdy_frontpage_sections', array_values( array_merge( $new, $defaults ) ) );
-
+		if ( ! empty( $new ) && $save( 'illdy_frontpage_sections', array_values( array_merge( $new, $defaults ) ) ) ) {
 			foreach ( $old_keys as $key ) {
 				remove_theme_mod( 'illdy_general_sections_order_' . $key . '_section' );
 			}
@@ -60,8 +78,8 @@ if ( ! function_exists( 'illdy_migrate_legacy_settings' ) ) {
 			)
 		);
 
-		if ( $words ) {
-			set_theme_mod( 'illdy_jumbotron_title', implode( '<span class="span-dot">.</span>', $words ) );
+		if ( $words && array_filter( $words, 'is_scalar' ) === $words
+			&& $save( 'illdy_jumbotron_title', implode( '<span class="span-dot">.</span>', $words ) ) ) {
 			remove_theme_mod( 'illdy_jumbotron_general_first_row_from_title' );
 			remove_theme_mod( 'illdy_jumbotron_general_second_row_from_title' );
 			remove_theme_mod( 'illdy_jumbotron_general_third_row_from_title' );
@@ -76,8 +94,7 @@ if ( ! function_exists( 'illdy_migrate_legacy_settings' ) ) {
 
 		foreach ( $renamed as $old => $current ) {
 			$value = get_theme_mod( $old );
-			if ( $value ) {
-				set_theme_mod( $current, $value );
+			if ( $value && is_scalar( $value ) && $save( $current, $value ) ) {
 				remove_theme_mod( $old );
 			}
 		}
@@ -86,6 +103,8 @@ if ( ! function_exists( 'illdy_migrate_legacy_settings' ) ) {
 		if ( 'Illdy' === get_theme_mod( 'illdy_color_scheme' ) ) {
 			remove_theme_mod( 'illdy_color_scheme' );
 		}
+
+		return $complete;
 	}
 }
 
@@ -159,10 +178,11 @@ if ( ! function_exists( 'illdy_run_migrations' ) ) {
 		$stylesheet = get_stylesheet();
 
 		if ( ! isset( $done[ $stylesheet ] ) || ILLDY_VERSION !== $done[ $stylesheet ] ) {
-			illdy_migrate_legacy_settings();
-
-			$done[ $stylesheet ] = ILLDY_VERSION;
-			update_option( 'illdy_migrated_version', $done );
+			// Child themes that override the old void function still count as complete.
+			if ( false !== illdy_migrate_legacy_settings() ) {
+				$done[ $stylesheet ] = ILLDY_VERSION;
+				update_option( 'illdy_migrated_version', $done );
+			}
 		}
 
 		illdy_migrate_jetpack_testimonials();
